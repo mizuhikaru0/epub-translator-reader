@@ -1,0 +1,743 @@
+:root {
+  --bg: #111318;
+  --panel: #181b22;
+  --panel-hover: #222630;
+  --border: #2b303c;
+  --text: #e6e8ef;
+  --muted: #8b93a7;
+  --accent: #4f8cff;
+  --accent-hover: #3b76e8;
+  --accent-alt: #6366f1;
+  --accent-alt-hover: #4f46e5;
+  --success: #2ecc71;
+  --warn-bg: #3d2c1e;
+  --warn-text: #fdba74;
+  --danger-bg: #3a2328;
+  --danger-border: #7f1d1d;
+  --danger-text: #fda4af;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Header */
+header {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+button,
+select,
+label.btn {
+  background: var(--panel-hover);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+button:hover:not(:disabled),
+label.btn:hover,
+select:hover {
+  background: #2c313f;
+}
+
+button.primary,
+label.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+button.primary:hover:not(:disabled),
+label.btn.primary:hover {
+  background: var(--accent-hover);
+}
+
+/* BARU: Aksen tombol Export ZIP */
+button.accent-alt {
+  background: var(--accent-alt);
+  border-color: var(--accent-alt);
+  color: #fff;
+  font-weight: 600;
+}
+
+button.accent-alt:hover:not(:disabled) {
+  background: var(--accent-alt-hover);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+input[type="file"] {
+  display: none;
+}
+
+.icon-btn {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.mini-btn {
+  padding: 4px 8px;
+  font-size: 11px;
+  border-radius: 5px;
+}
+
+.full-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.mobile-only {
+  display: none;
+}
+
+/* Layout Utama */
+.main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Sidebar */
+aside {
+  width: 320px;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+body.toc-collapsed aside {
+  display: none;
+}
+
+.toc-backdrop {
+  display: none;
+}
+
+.aside-header {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.aside-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.book-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.progress-text {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.search-box,
+.export-panel input[type="text"],
+.export-panel input[type="number"],
+.min-char-row input[type="number"] {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 6px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+/* BARU: Baris Filter TOC & Saring Minimum Karakter */
+.toc-filter-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.toc-filter-btn {
+  flex: 1;
+  justify-content: center;
+  padding: 4px 5px;
+  font-size: 11px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.toc-filter-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.min-char-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.min-char-row input[type="number"] {
+  width: 78px;
+  padding: 4px 7px;
+}
+
+/* BARU: Panel Format & Penamaan Chapter */
+.export-panel {
+  background: #14171d;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.export-panel summary {
+  cursor: pointer;
+  padding: 7px 9px;
+  color: var(--warn-text);
+  font-weight: 600;
+  list-style-position: inside;
+}
+
+.export-panel-body {
+  padding: 0 9px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.zip-preview {
+  color: #7dd3fc;
+  font-size: 11px;
+  word-break: break-word;
+}
+
+.toc-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.toc-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 2px;
+  border: 1px solid transparent;
+}
+
+.toc-item:hover {
+  background: var(--panel-hover);
+  color: var(--text);
+}
+
+.toc-item.active {
+  background: rgba(79, 140, 255, 0.16);
+  color: #fff;
+  font-weight: 600;
+}
+
+.toc-item.done .toc-title {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.toc-item.excluded {
+  opacity: 0.52;
+  border: 1px dashed var(--border);
+}
+
+.toc-item.excluded .toc-title {
+  text-decoration: line-through;
+}
+
+.toc-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toc-check {
+  cursor: pointer;
+  accent-color: var(--success);
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.toc-badge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  flex-shrink: 0;
+  letter-spacing: 0.03em;
+}
+
+.toc-exclude-btn {
+  padding: 2px 6px;
+  font-size: 12px;
+  line-height: 1.1;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.toc-exclude-btn:hover {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+.toc-empty {
+  padding: 16px 10px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* Area Baca */
+.viewer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.toolbar {
+  background: #14171d;
+  border-bottom: 1px solid var(--border);
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.toolbar-group,
+.toolbar-right,
+.find-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.toolbar select {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.reader-search {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  width: 155px;
+}
+
+.find-count {
+  font-size: 11px;
+  min-width: 28px;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* BARU: Progress Bar Baca */
+.reading-progress {
+  height: 3px;
+  width: 100%;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+#readingProgressBar {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.12s linear;
+}
+
+.content-wrap {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 32px;
+}
+
+.reader-box {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+/* Dropzone */
+.dropzone {
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  padding: 60px 24px;
+  text-align: center;
+  color: var(--muted);
+  margin-top: 40px;
+  transition: 0.2s;
+}
+
+.dropzone.dragover {
+  border-color: var(--accent);
+  background: rgba(79, 140, 255, 0.06);
+  color: var(--text);
+}
+
+.dropzone h2 {
+  color: var(--text);
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+
+.dropzone .hint {
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+/* Teks Bab & Chunk */
+.chapter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.chapter-heading-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.chapter-heading {
+  font-size: 20px;
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.edited-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #123c2a;
+  color: #6ee7b7;
+}
+
+.chapter-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chapter-actions button.is-excluded {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+.plain-text {
+  white-space: pre-wrap;
+  line-height: 1.85;
+  font-size: 16px;
+  user-select: text;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px 24px;
+  overflow-wrap: anywhere;
+}
+
+.chunk-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+
+.chunk-head {
+  background: #1f232c;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.chunk-body {
+  white-space: pre-wrap;
+  line-height: 1.8;
+  font-size: 15px;
+  padding: 16px 20px;
+  overflow-wrap: anywhere;
+}
+
+/* BARU: Tema & Jenis Font Baca */
+.theme-slate {
+  background: var(--panel);
+  color: var(--text);
+}
+
+.theme-amoled {
+  background: #000000;
+  color: #e5e7eb;
+  border-color: #1f2937;
+}
+
+.theme-sepia {
+  background: #241f19;
+  color: #efe5d1;
+  border-color: #463a2e;
+}
+
+.font-sans {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+}
+
+.font-serif {
+  font-family: Georgia, "Noto Serif JP", "Times New Roman", serif;
+}
+
+.font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+mark.search-hit {
+  background: #f59e0b;
+  color: #111827;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+
+mark.search-hit.active-hit {
+  background: #22d3ee;
+  color: #082f49;
+}
+
+/* BARU: Editor Teks Inline */
+.edit-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.edit-textarea {
+  width: 100%;
+  min-height: 440px;
+  background: #0e1015;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  line-height: 1.75;
+  resize: vertical;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.empty-note {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* BARU: Tombol Scroll ke Atas */
+.scroll-top-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  justify-content: center;
+  background: var(--accent-alt);
+  border-color: var(--accent-alt);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  z-index: 90;
+}
+
+/* GANTI: Toast di tengah bawah agar tidak bertabrakan dengan scroll-top-btn */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  background: var(--success);
+  color: #0b1f13;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transform: translateX(-50%) translateY(10px);
+  transition: 0.2s;
+  pointer-events: none;
+  z-index: 999;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* GANTI: Drawer TOC slide-over di layar mobile */
+@media (max-width: 768px) {
+  .mobile-only {
+    display: inline-flex;
+  }
+
+  .toc-backdrop.show {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 120;
+  }
+
+  aside {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(320px, 86vw);
+    max-width: 100%;
+    z-index: 130;
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+  }
+
+  body.toc-collapsed aside {
+    display: flex;
+  }
+
+  aside.open {
+    transform: translateX(0);
+  }
+
+  .reader-search {
+    width: 130px;
+  }
+
+  .content-wrap {
+    padding: 16px;
+  }
+
+  .plain-text,
+  .chunk-body {
+    padding: 14px 16px;
+  }
+}

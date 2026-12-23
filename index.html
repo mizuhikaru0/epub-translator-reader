@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EPUB Translator Reader</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <!-- BARU: Toggle sidebar di desktop & drawer di mobile -->
+      <button type="button" id="toggleTocBtn" title="Tampilkan/sembunyikan Daftar Isi" aria-expanded="true"> TOC</button>
+      <span> EPUB Translator Reader</span>
+    </div>
+    <div class="controls">
+      <label class="btn primary" for="fileInput"> Buka File EPUB</label>
+      <input type="file" id="fileInput" accept=".epub" />
+      <button type="button" id="prevBtn" disabled> Bab Sebelumnya</button>
+      <button type="button" id="nextBtn" disabled>Bab Berikutnya </button>
+      <button type="button" id="copyAllBtn" class="primary" disabled> Salin Bab Ini</button>
+      <!-- BARU: Export ZIP Madara tersinkron dengan checklist pengecualian -->
+      <button type="button" id="exportZipBtn" class="accent-alt" disabled> Export ZIP</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <!-- BARU: Backdrop untuk drawer TOC pada layar mobile -->
+    <div class="toc-backdrop" id="tocBackdrop"></div>
+
+    <aside id="sidebar" aria-label="Daftar Isi EPUB">
+      <div class="aside-header">
+        <div class="aside-title-row">
+          <div class="book-title" id="bookTitle">Belum ada file dibuka</div>
+          <button type="button" id="closeTocBtn" class="mobile-only icon-btn" aria-label="Tutup Daftar Isi"></button>
+        </div>
+        <div class="progress-text" id="progressText">Progres: 0 / 0 bab</div>
+        <input type="search" class="search-box" id="searchToc" placeholder="Cari judul / kategori / file..." />
+
+        <!-- BARU: Filter TOC & tombol deteksi otomatis non-cerita -->
+        <div class="toc-filter-row" id="tocFilterRow">
+          <button type="button" class="toc-filter-btn active" data-filter="all">Semua</button>
+          <button type="button" class="toc-filter-btn" data-filter="story">Hanya Bab</button>
+          <button type="button" class="toc-filter-btn" data-filter="excluded">Off</button>
+          <button type="button" class="toc-filter-btn" data-action="auto" title="Terapkan deteksi otomatis non-cerita">Auto</button>
+          <button type="button" class="toc-filter-btn" data-action="reset" title="Aktifkan kembali semua bagian">Reset</button>
+        </div>
+
+        <!-- BARU: Filter cepat berdasarkan ambang karakter minimum -->
+        <div class="min-char-row">
+          <label for="minCharInput">Min. kar:</label>
+          <input type="number" id="minCharInput" value="150" min="0" step="50" />
+          <button type="button" id="applyMinCharBtn" class="mini-btn">Saring</button>
+        </div>
+
+        <!-- BARU: Panel Format & Penamaan Chapter untuk Export ZIP Madara -->
+        <details class="export-panel" id="exportSettings">
+          <summary> Format &amp; Penamaan Chapter</summary>
+          <div class="export-panel-body">
+            <label class="field-label">
+              Template (`{n}` = nomor, `{title}` = asli)
+              <input type="text" id="chapterTemplate" value="Chapter {n}" />
+            </label>
+            <div class="field-grid">
+              <label class="field-label">
+                Nomor Awal
+                <input type="number" id="startNumber" value="1" min="0" step="1" />
+              </label>
+              <label class="field-label">
+                Zero-Pad
+                <input type="number" id="zeroPad" value="0" min="0" max="5" step="1" title="0 = Chapter 1, 3 = Chapter 001" />
+              </label>
+            </div>
+            <label class="toggle-label">
+              <input type="checkbox" id="includeHeaderZip" checked />
+              Sertakan judul chapter di isi file
+            </label>
+            <div class="zip-preview" id="zipFilenamePreview">Aktif: 0 bab · Contoh: Chapter 1.txt</div>
+            <button type="button" id="copyAllActiveBtn" class="mini-btn full-btn" disabled> Salin Semua Bab Aktif</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="toc-list" id="tocList"></div>
+    </aside>
+
+    <div class="viewer">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <label class="toggle-label">
+            <input type="checkbox" id="stripFurigana" checked />
+            Hapus Furigana (&lt;rt&gt;)
+          </label>
+          <!-- BARU: Lewati bab non-cerita saat navigasi & sertakan judul saat salin -->
+          <label class="toggle-label">
+            <input type="checkbox" id="skipExcluded" checked />
+            Lewati Non-Cerita
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="includeTitleCopy" />
+            Ikutkan Judul
+          </label>
+          <label class="toggle-label">
+            Mode:
+            <select id="viewMode">
+              <option value="full">1 Bab Utuh (Ramah Copy)</option>
+              <option value="chunk-2000">Potong ~2.000 kar</option>
+              <option value="chunk-3500">Potong ~3.500 kar</option>
+              <option value="chunk-5000">Potong ~5.000 kar</option>
+            </select>
+          </label>
+          <label class="toggle-label">
+            Font:
+            <select id="fontSize">
+              <option value="14">14px</option>
+              <option value="16" selected>16px</option>
+              <option value="18">18px</option>
+              <option value="20">20px</option>
+              <option value="22">22px</option>
+            </select>
+          </label>
+          <!-- BARU: Pilihan jenis font & tema baca -->
+          <select id="fontFamily" aria-label="Jenis Font">
+            <option value="sans">Sans</option>
+            <option value="serif">Serif</option>
+            <option value="mono">Mono</option>
+          </select>
+          <select id="readerTheme" aria-label="Tema Baca">
+            <option value="slate">Slate</option>
+            <option value="amoled">AMOLED</option>
+            <option value="sepia">Sepia</option>
+          </select>
+        </div>
+
+        <div class="toolbar-right">
+          <!-- BARU: Pencarian kata dalam bab aktif dengan navigasi hasil -->
+          <div class="find-group">
+            <input type="search" class="reader-search" id="findInChapter" placeholder="Cari dalam bab..." />
+            <span class="find-count" id="findCount">0/0</span>
+            <button type="button" id="findPrevBtn" class="icon-btn" title="Hasil sebelumnya" disabled></button>
+            <button type="button" id="findNextBtn" class="icon-btn" title="Hasil berikutnya" disabled></button>
+          </div>
+          <div id="stats">0 kar · 0 kata</div>
+        </div>
+      </div>
+
+      <!-- BARU: Garis progres posisi gulir bab -->
+      <div class="reading-progress"><div id="readingProgressBar"></div></div>
+
+      <div class="content-wrap" id="contentWrap">
+        <div class="reader-box" id="readerBox">
+          <div class="dropzone" id="dropzone">
+            <h2>Tarik &amp; Lepas file .EPUB di sini</h2>
+            <p>atau klik tombol <strong>"Buka File EPUB"</strong> di pojok kanan atas.</p>
+            <p class="hint">Semua file diproses 100% lokal di browser kamu. Aman &amp; cepat.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARU: Tombol cepat kembali ke atas -->
+  <button type="button" class="scroll-top-btn" id="scrollTopBtn" title="Kembali ke atas" hidden></button>
+  <div class="toast" id="toast" role="status" aria-live="polite">Teks berhasil disalin!</div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
